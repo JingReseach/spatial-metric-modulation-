@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Jing Wu"><meta name="description" content="Spatial Metric Modulation through Adaptive Velocity-Ratio Control — interactive mathematical research companion"><title>自适应速度比值 · 地月三维动态模型 | Jing Wu 2026</title><style>
+:root{color-scheme:dark;--bg:#0e1725;--panel:#172435;--border:#2b4056;--ink:#eef5fd;--muted:#a9bdd0;--mesh:#ffa34e;--measure:#55c7ff;--critical:#ff7f9c;--ghost:#a6bbc9;--focus:#55c7ff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55}
+main{max-width:880px;margin:auto;padding:20px 20px 34px}
+header{margin-bottom:20px} h1{font-size:clamp(23px,5vw,32px);line-height:1.3;margin:0 0 5px} h2{font-size:18px;margin:0 0 9px} p{margin:0}
+.sub,.caption,.note,footer{color:var(--muted);font-size:13px}
+.plot{width:100%;height:auto;aspect-ratio:1.55;display:block;touch-action:none;background:#101d2d;border:1px solid var(--border);border-radius:12px}
+.mesh-line{stroke:var(--mesh);stroke-width:1.25;stroke-opacity:.9;fill:none}.measurement{stroke:var(--measure);stroke-width:2.4;stroke-dasharray:6 4;fill:none}.boundary{stroke:var(--critical);stroke-width:2.6;fill:none}.route{stroke:var(--measure);stroke-width:3.3;stroke-linecap:round;fill:none}.initial-path{stroke:var(--ghost);stroke-width:2;stroke-dasharray:6 5;fill:none}.marker{fill:var(--measure);stroke:var(--bg);stroke-width:1.5}.labels{font:500 12px system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#101d2d;stroke-width:3px;stroke-linejoin:round}
+.legend{display:flex;flex-wrap:wrap;gap:7px 17px;margin:10px 0 7px;font-size:13px;color:var(--muted)}.sample{display:inline-block;width:19px;border-top:2px solid currentColor;vertical-align:middle;margin-right:5px}
+.layout{display:flex;flex-direction:column;gap:15px}.heading-value{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.parameters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.parameter,.controls{display:flex;flex-direction:column;gap:7px;min-width:0}
+strong,.value{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:34px;accent-color:var(--measure);margin:0;touch-action:pan-y}button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:10px 14px;min-height:44px}
+select{width:100%}button{cursor:pointer}button.primary{color:#07141e;background:var(--measure);border-color:var(--measure);font-weight:600}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{padding:13px;border:1px solid var(--border);background:var(--panel);border-radius:10px;overflow-wrap:anywhere;min-width:0}.value{font-size:clamp(20px,4vw,25px);font-weight:600;line-height:1.25;margin:4px 0}
+.metrics{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:14px}.metrics strong{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 5px;text-align:right;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-weight:500}footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--border)}
+.warning{color:var(--critical)}
+@media(max-width:500px){main{padding:16px 13px 28px}.plot{aspect-ratio:1.13}.parameters,.summary{grid-template-columns:1fr}.stat{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}.stat .value{margin:0;font-size:20px}.stat .sub{grid-column:1/-1}.legend{gap:5px 12px}button,select{font-size:15px}}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f7fb;--panel:#fff;--border:#cad5e1;--ink:#18283b;--muted:#526478;--mesh:#d97706;--measure:#087dbd;--critical:#bc2055;--ghost:#6b7c8e;--focus:#087dbd}.plot{background:#e8eef5}.labels{stroke:#e8eef5}button.primary{color:white}}
+</style></head>
+<body><main><header><h1>自适应速度比值 · 地月三维动态模型</h1><p class="sub">Adaptive Earth–Moon 3D Metric Embedding · Jing Wu · 26 December 2026</p></header>
+
+<div class="layout">
+<label class="parameter">地月中心参考距离<select id="scale"><option value="1">1 米（同比例缩尺）</option><option value="100">100 米（同比例缩尺）</option><option value="384400000" selected>真实地月尺度 · 384,400 千米</option></select></label>
+<svg id="plot" class="plot" viewBox="0 0 360 330" role="img" aria-label="橙色三维度量网格，蓝色地月测量路径；自适应速度比值改变时网格由陡变平。">
+<g id="mesh" stroke="#e9852b" fill="none"></g>
+<path id="ghost" class="initial-path" stroke="#8d9cac" fill="none"/><path id="route" class="route" stroke="#168bd2" fill="none"/><path id="guide" class="initial-path" stroke="#8d9cac" opacity=".65" fill="none"/>
+<circle id="point-a" class="marker" r="7"/><circle id="point-m" class="marker" r="4"/><circle id="point-b" class="marker" r="5"/>
+<text id="label-a" class="labels" text-anchor="end" dominant-baseline="middle">地球表面 A</text><text id="label-m" class="labels" text-anchor="end" dominant-baseline="middle">M</text><text id="label-b" class="labels" dominant-baseline="middle">月球表面 B</text>
+</svg>
+<div><div class="legend"><span><i class="sample" style="color:var(--mesh)"></i>橙色：当前度量网格</span><span><i class="sample" style="color:var(--measure)"></i>蓝色：当前测量路径</span><span><i class="sample" style="color:var(--ghost);border-top-style:dashed"></i>初始路径</span></div><p class="caption">拖动旋转视角；嵌入高度统一按 0.08 倍显示，参考坐标保持不变。</p></div>
+<div class="controls"><label class="heading-value" for="beta"><span>全区间目标比值 β = vₑ/v</span><strong id="beta-value">0.999</strong></label><input id="beta" type="range" min="0.05" max="0.999" value="0.999" step="0.001">
+<div class="actions"><button id="play" class="primary">播放压缩过程</button><button id="start">初始 0.999</button><button id="end">最终 0.05</button></div></div>
+<div class="summary" aria-live="polite">
+<div class="stat"><div class="caption">初始模型度量距离</div><div class="value" id="initial">—</div></div>
+<div class="stat"><div class="caption">当前模型度量距离</div><div class="value" id="current">—</div></div>
+<div class="stat"><div class="caption">相对初始距离缩短率</div><div class="value" id="compression">—</div></div>
+</div>
+<div class="metrics"><div class="heading-value"><span>固定地表—月表参考坐标间距</span><strong id="gap">—</strong></div><div class="heading-value"><span>全区间度量系数 F(v)</span><strong id="coefficient">—</strong></div></div>
+<section><h2>输入速度随位置自适应调整</h2>
+<table><thead><tr><th>位置</th><th>局部逃逸速度</th><th>自适应输入速度</th></tr></thead><tbody>
+<tr><td>地表 A</td><td id="ve-a"></td><td id="v-a"></td></tr><tr><td>区间中点</td><td id="ve-m"></td><td id="v-m"></td></tr><tr><td>月表 B</td><td id="ve-b"></td><td id="v-b"></td></tr></tbody></table>
+<p class="caption">A、M、B 三点输入速度不同；各点 vₑ/v 均为同一个目标比值。</p></section>
+</div>
+
+<footer>自适应控制 v(r) = vₑ(r)/β。采用静态双质量牛顿引力势及固定时间切片。旋转嵌入是沿地月连线的数学度量示意，并非完整双体时空解；95.52338% 是相对初始模型度量距离的变化，并非实际物理空间压缩。<br>Research companion: Spatial Metric Modulation through Adaptive Velocity-Ratio Control. No external dependencies or network requests.</footer></main>
+<script>(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const svg=$('plot');
+const text=(id,t)=>$(id).textContent=t;
+const path=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
+const visible=(el,v)=>el.setAttribute('visibility',v?'visible':'hidden');
+function grid(count){
+  return Array.from({length:count},()=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('class','mesh-line');p.setAttribute('stroke','#e9852b');p.setAttribute('stroke-width','1.25');p.setAttribute('fill','none');$('mesh').appendChild(p);return p;});
+}
+let yaw=-.30,elevation=.46,drag=null;
+function movePoint(id,p){const c=$('point-'+id);c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);}
+function label(id,p,dx,dy,w,W,H){const el=$('label-'+id);el.setAttribute('x',dx<0?Math.max(w+6,Math.min(W-6,p[0]+dx)):Math.max(6,Math.min(W-w-6,p[0]+dx)));el.setAttribute('y',Math.max(13,Math.min(H-13,p[1]+dy)));}
+function attachView(draw){
+  svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};svg.setPointerCapture(e.pointerId)});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.012;elevation=Math.max(.15,Math.min(1.38,elevation+(e.clientY-drag.y)*.009));drag={x:e.clientX,y:e.clientY};draw()});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>svg.addEventListener(ev,()=>{drag=null}));
+  new ResizeObserver(draw).observe(svg);
+}
+function sizes(){const q=svg.getBoundingClientRect(),W=q.width||360,H=q.height||330;svg.setAttribute('viewBox','0 0 '+W+' '+H);return [W,H]}
+
+const D0=384400000,G=6.67430e-11,ME=5.9722e24,MM=7.342e22;
+const A=6371000/D0,B=1-1737400/D0,M=(A+B)*.5,delta=B-A,mesh=grid(65);
+const beta0=.999,betaEnd=.05,displayZ=.08;
+const initialFactor=1/Math.sqrt(1-beta0*beta0),finalFactor=1/Math.sqrt(1-betaEnd*betaEnd);
+let animation=null,beta=beta0;
+const sqrtF=b=>1/Math.sqrt(1-b*b);
+const escape=(x,D)=>D/D0*Math.sqrt(2*G*(ME/(x*D0)+MM/((1-x)*D0)));
+const z=(r,b)=>displayZ*Math.sqrt(b*b/(1-b*b))*(r-B);
+function draw(){
+  const [W,H]=sizes(),depth=Math.abs(z(A,beta0));
+  const scale=Math.min((W-60)/(2*B),(H-58)/(2*B*Math.sin(elevation)+depth*Math.cos(elevation)));
+  const oy=H/2-depth*scale*Math.cos(elevation)/2;
+  function P(r,t,b=beta){const x=r*Math.cos(t+yaw),y=r*Math.sin(t+yaw);return [W/2+x*scale,oy+(y*Math.sin(elevation)-z(r,b)*Math.cos(elevation))*scale]}
+  for(let i=0;i<=24;i++){const r=A+delta*i/24;mesh[i].setAttribute('d',path(Array.from({length:121},(_,j)=>P(r,j*2*Math.PI/120))))}
+  for(let j=0;j<40;j++)mesh[j+25].setAttribute('d',path(Array.from({length:45},(_,i)=>P(A+delta*i/44,j*2*Math.PI/40))));
+  const theta=.67,a=P(A,theta),m=P(M,theta),b=P(B,theta),ia=P(A,theta,beta0),ib=P(B,theta,beta0);
+  $('ghost').setAttribute('d',path([ia,ib]));$('guide').setAttribute('d',path([a,ia]));$('route').setAttribute('d',path([a,b]));
+  movePoint('a',a);label('a',a,-10,13,76,W,H);movePoint('m',m);label('m',m,-7,-13,12,W,H);movePoint('b',b);label('b',b,8,-11,76,W,H);
+}
+function fmtLength(x,D){return (D===D0?(x/1000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' km':x.toLocaleString('en-US',{minimumFractionDigits:6,maximumFractionDigits:6})+' m')}
+function fmtSpeed(x,D){return D===D0?(x/1000).toFixed(3)+' km/s':(x*1000).toFixed(5)+' mm/s'}
+function update(b,fromAnimation=false){
+  beta=Math.max(betaEnd,Math.min(beta0,b));
+  if(fromAnimation)$('beta').value=beta.toFixed(3);
+  const D=+$('scale').value,Lref=delta*D*initialFactor,L=delta*D*sqrtF(beta);
+  text('beta-value',beta.toFixed(fromAnimation?5:3));text('initial',fmtLength(Lref,D));text('current',fmtLength(L,D));
+  text('gap',fmtLength(delta*D,D));text('compression',(100*(1-L/Lref)).toFixed(5)+'%');text('coefficient',(1/(1-beta*beta)).toLocaleString('en-US',{maximumFractionDigits:6}));
+  [['a',A],['m',M],['b',B]].forEach(([key,r])=>{const ve=escape(r,D);text('ve-'+key,fmtSpeed(ve,D));text('v-'+key,fmtSpeed(ve/beta,D))});draw();
+}
+function stop(){if(animation!==null){cancelAnimationFrame(animation);animation=null}text('play','播放压缩过程');$('play').setAttribute('aria-pressed','false')}
+$('scale').addEventListener('change',()=>update(beta));
+$('beta').addEventListener('input',()=>{stop();update(+$('beta').value)});
+$('start').addEventListener('click',()=>{stop();$('beta').value=.999;update(beta0)});
+$('end').addEventListener('click',()=>{stop();$('beta').value=.05;update(betaEnd)});
+$('play').addEventListener('click',()=>{
+  if(animation!==null){stop();return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('beta').value=.05;update(betaEnd);return}
+  $('beta').value=.999;update(beta0);text('play','暂停');$('play').setAttribute('aria-pressed','true');let start=null;
+  const step=t=>{if(start===null)start=t;const q=Math.min(1,(t-start)/4300),ease=q*q*(3-2*q),f=initialFactor+(finalFactor-initialFactor)*ease;
+    if(q===1){$('beta').value=.05;update(betaEnd);animation=null;text('play','播放压缩过程');$('play').setAttribute('aria-pressed','false')}
+    else{update(Math.sqrt(Math.max(0,1-1/(f*f))),true);animation=requestAnimationFrame(step)}};
+  animation=requestAnimationFrame(step);
+});
+attachView(draw);update(beta0);
+})();</script></body></html>
